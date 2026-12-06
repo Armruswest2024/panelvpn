@@ -126,7 +126,7 @@ def payment_confirmed(status, amount, transaction_id, order_id):
         return False
     return (status.get("id") == transaction_id and status.get("payload") == str(order_id) and
             status.get("status") == Platega.STATUS_CONFIRMED and
-            details.get("currency") == "RUB" and paid == Decimal(amount))
+            details.get("currency") == "RUB" and paid >= Decimal(amount))
 
 
 @router.message(Command("start"))
