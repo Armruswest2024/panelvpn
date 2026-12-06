@@ -190,10 +190,15 @@ async def profile(callback: CallbackQuery):
     if not row or not row.get("token"):
         await callback.message.answer("Подписки пока нет.", reply_markup=keyboard((button("🛍️ Выбрать тариф", "buy"),)))
         return
-    expiry = datetime.fromisoformat(row["expires_at"])
-    remaining = max(timedelta(0), expiry - datetime.now(timezone.utc))
-    days = remaining.days
-    text = (f"🏠 Профиль\nДействует до: {expiry:%d.%m.%Y %H:%M} UTC\nОсталось: {days} дн.\n"
+    if row.get("expires_at"):
+        expiry = datetime.fromisoformat(row["expires_at"])
+        remaining = max(timedelta(0), expiry - datetime.now(timezone.utc))
+        days = remaining.days
+        expiry_str = f"{expiry:%d.%m.%Y %H:%M} UTC (Осталось: {days} дн.)"
+    else:
+        expiry_str = "Бессрочно"
+
+    text = (f"🏠 Профиль\nДействует до: {expiry_str}\n"
             f"Трафик: {'без лимита' if row['traffic_limit_gb'] is None else str(row['traffic_limit_gb'])+' ГБ/мес.'}\n"
             f"{subscription_url(row['token'])}")
     await callback.message.answer(text, reply_markup=keyboard((button("🔌 Подключить подписку", "connect"),),
@@ -372,8 +377,12 @@ async def check_payment(callback: CallbackQuery):
         else:
             row = db.execute("SELECT s.token,s.expires_at FROM bot_users u JOIN subscribers s ON s.id=u.subscriber_id WHERE u.telegram_id=?",
                              (callback.from_user.id,)).fetchone()
-            token, expiry = row["token"], datetime.fromisoformat(row["expires_at"])
-    await callback.message.answer(f"Оплата подтверждена. Подписка до {expiry:%d.%m.%Y %H:%M} UTC.\n{subscription_url(token)}")
+            token = row["token"]
+            expiry = datetime.fromisoformat(row["expires_at"]) if row["expires_at"] else None
+    if expiry is not None:
+        await callback.message.answer(f"Оплата подтверждена. Подписка до {expiry:%d.%m.%Y %H:%M} UTC.\n{subscription_url(token)}")
+    else:
+        await callback.message.answer(f"Оплата подтверждена. Подписка бессрочная.\n{subscription_url(token)}")
 
 
 def admin_menu():
@@ -520,6 +529,8 @@ async def notices(bot):
         rows = db.execute("""SELECT u.telegram_id,s.expires_at,u.last_notice FROM bot_users u
                              JOIN subscribers s ON s.id=u.subscriber_id WHERE u.notices_enabled=1 AND s.enabled=1""").fetchall()
     for row in rows:
+        if not row["expires_at"]:
+            continue
         expiry = datetime.fromisoformat(row["expires_at"])
         if timedelta(0) < expiry - now <= timedelta(days=3) and row["last_notice"] != now.date().isoformat():
             try:
