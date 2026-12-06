@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 URL = "https://sdk-s.plategadrive.com/platega-sdk-python.zip"
-SHA256 = "21365faef794fa22b82c63818ae876eb95cb5aa9440d58df8519e693b7f6bc64"
+SHA256 = "d32fd3b89fc251f291796c6c7d3cba58c248183e653c496e15cee3ed407700c3"
 FILES = {"__init__.py", "callback.py", "exceptions.py", "platega.py"}
 
 
