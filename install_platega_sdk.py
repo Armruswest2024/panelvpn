@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import sys
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -17,7 +18,7 @@ def main():
         data = response.read(2_000_001)
     if len(data) > 2_000_000 or hashlib.sha256(data).hexdigest() != SHA256:
         raise SystemExit("Контрольная сумма Platega SDK не совпала")
-    destination = Path("/app/platega")
+    destination = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "platega"
     destination.mkdir(parents=True, exist_ok=True)
     found = set()
     with zipfile.ZipFile(io.BytesIO(data)) as archive:

@@ -81,6 +81,10 @@ else
     echo "--> Установка базовых библиотек Python..."
     "$INSTALL_DIR/venv/bin/pip" install fastapi uvicorn pydantic aiogram aiohttp pyjwt scrypt requests -q
 fi
+if [[ -f "install_platega_sdk.py" ]]; then
+    echo "--> Установка Platega SDK..."
+    "$INSTALL_DIR/venv/bin/python3" install_platega_sdk.py || echo "Предупреждение: Не удалось установить Platega SDK." >&2
+fi
 
 # 6. Хеширование пароля и запись файла .env
 echo "--> Генерация хеша пароля администратора..."
