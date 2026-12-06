@@ -49,8 +49,9 @@ PUBLIC_URL="https://${DOMAIN}"
 
 # 2. Установка системных зависимостей, Nginx и Certbot
 echo "--> Обновление пакетов и установка Nginx, Certbot и системных зависимостей..."
-apt-get update -qq
-apt-get install -y -qq python3 python3-venv python3-pip curl git sqlite3 nginx certbot python3-certbot-nginx
+# Ждём до 10 минут, если фоновые apt-процессы (unattended-upgrades, cloud-init) держат dpkg-лок
+apt-get -o Dpkg::Lock::Timeout=600 update -qq
+apt-get -o Dpkg::Lock::Timeout=600 install -y -qq python3 python3-venv python3-pip curl git sqlite3 nginx certbot python3-certbot-nginx
 
 # 3. Создание системного пользователя
 if ! id -u "$SERVICE_USER" >/dev/null 2>&1; then
