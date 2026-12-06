@@ -157,10 +157,9 @@ RestartSec=5
 WantedBy=multi-user.target
 EOF
 
-# 10. Создание systemd-сервиса бота (если указан BOT_TOKEN)
-if [[ -n "$BOT_TOKEN" ]]; then
-    echo "--> Создание systemd сервиса vpn-bot.service..."
-    cat > /etc/systemd/system/vpn-bot.service <<EOF
+# 10. Создание systemd-сервиса бота (всегда)
+echo "--> Создание systemd сервиса vpn-bot.service..."
+cat > /etc/systemd/system/vpn-bot.service <<EOF
 [Unit]
 Description=VPN Telegram Bot (Aiogram)
 After=network.target vpn-panel.service
@@ -177,16 +176,12 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 EOF
-fi
 
 # 11. Перезапуск systemd и запуск сервисов
 echo "--> Запуск сервисов панели..."
 systemctl daemon-reload
 systemctl enable --now vpn-panel.service
-
-if [[ -n "$BOT_TOKEN" ]]; then
-    systemctl enable --now vpn-bot.service
-fi
+systemctl enable --now vpn-bot.service
 
 echo "================================================================="
 echo " ПОЛНОСТЬЮ АВТОМАТИЧЕСКАЯ УСТАНОВКА УСПЕШНО ЗАВЕРШЕНА!"
