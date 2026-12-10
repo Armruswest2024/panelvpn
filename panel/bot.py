@@ -136,7 +136,7 @@ async def start(message: Message):
     rows = []
     if config["offer_url"]:
         rows.append((button("📃 Публичная оферта", url=config["offer_url"]),))
-    rows.append((button("🔗 Подключить VPN", "home"),))
+    rows.append((button("🔗 Подключить", "home"),))
     await present(message, f"Добро пожаловать в {config['title']}.", keyboard(*rows), "start.jpg")
 
 
